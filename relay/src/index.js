@@ -20,6 +20,8 @@ const VIDEO_ID = /^[A-Za-z0-9_-]{1,20}$/;
 // Годинник хоста після калібрування розходиться з нашим на мілісекунди; більше – не віримо.
 const CLOCK_SLACK = 10_000;
 const OPEN = 1;
+// Синхронізація «де зупинився»: стан живе 30 днів без оновлень, потім зникає.
+const SYNC_TTL = 30 * 24 * 60 * 60 * 1000;
 
 const b64url = (bytes) => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
 const random = (n) => b64url(crypto.getRandomValues(new Uint8Array(n)));
@@ -45,9 +47,48 @@ function cleanState(raw, now) {
   };
 }
 
+// Стан для синхронізації «де зупинився» (один трек + позиція на акаунт).
+function cleanSyncState(raw, now) {
+  if (!raw || typeof raw !== "object") return null;
+  const videoId = typeof raw.videoId === "string" ? raw.videoId : "";
+  const positionMs = Number(raw.positionMs);
+  if (!VIDEO_ID.test(videoId) || !Number.isFinite(positionMs) || positionMs < 0 || positionMs > 86_400_000) return null;
+  const durationMs = Number(raw.durationMs);
+  const cover = typeof raw.cover === "string" && raw.cover.startsWith("https://") && raw.cover.length <= 512 ? raw.cover : "";
+  return {
+    videoId,
+    title: text(raw.title, 200),
+    artist: text(raw.artist, 200),
+    cover,
+    positionMs: Math.round(positionMs),
+    durationMs: Number.isFinite(durationMs) && durationMs >= 0 ? Math.round(durationMs) : 0,
+    paused: raw.paused === true,
+    device: text(raw.device, 32),
+    updatedAt: now,
+  };
+}
+
 export default {
   async fetch(request, env) {
     const url = new URL(request.url);
+    if (url.pathname === "/sync") {
+      const auth = request.headers.get("authorization") || "";
+      const key = auth.startsWith("Bearer ") ? auth.slice(7) : "";
+      if (!CODE.test(key)) return new Response("unauthorized", { status: 401 });
+      const stub = env.SYNC.get(env.SYNC.idFromName(await hash("sync:" + key)));
+      if (request.method === "GET") {
+        const state = await stub.read();
+        return state ? json(state) : new Response(null, { status: 204 });
+      }
+      if (request.method === "PUT") {
+        if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return new Response("too large", { status: 413 });
+        const clean = cleanSyncState(await request.json().catch(() => ({})), Date.now());
+        if (!clean) return new Response("bad state", { status: 400 });
+        await stub.write(clean);
+        return json({ ok: true });
+      }
+      return new Response("method not allowed", { status: 405 });
+    }
     if (url.pathname === "/rooms") {
       if (request.method !== "POST") return new Response("method not allowed", { status: 405 });
       if (Number(request.headers.get("content-length") || 0) > MAX_BODY) return new Response("too large", { status: 413 });
@@ -216,5 +257,21 @@ export class Room extends DurableObject {
     try {
       ws.send(JSON.stringify(msg));
     } catch (_) {}
+  }
+}
+
+// Синхронізація «де зупинився»: один стан на акаунт. Ім'я об'єкта = hash(ключ), тож без ключа його не знайти.
+export class Sync extends DurableObject {
+  async write(state) {
+    await this.ctx.storage.put("state", state);
+    await this.ctx.storage.setAlarm(Date.now() + SYNC_TTL);
+  }
+
+  async read() {
+    return (await this.ctx.storage.get("state")) || null;
+  }
+
+  async alarm() {
+    await this.ctx.storage.deleteAll();
   }
 }
