@@ -5,6 +5,23 @@ const historyStack = [];
 let historyIndex = -1;
 let renderToken = 0;
 
+// Кеш радіо за videoId на час сесії: мікси й шелфи головної не смикають двигун повторно за тим самим сідом.
+const radioCache = new Map();
+function cachedRadio(videoId) {
+  if (!radioCache.has(videoId)) {
+    radioCache.set(
+      videoId,
+      yt("radio", videoId)
+        .then((data) => data.tracks || [])
+        .catch((error) => {
+          radioCache.delete(videoId);
+          throw error;
+        }),
+    );
+  }
+  return radioCache.get(videoId);
+}
+
 function navigate(route, { push = true, replace = false } = {}) {
   if (replace && historyIndex >= 0) {
     historyStack[historyIndex] = route;
@@ -59,7 +76,7 @@ async function personalRadios() {
   const radios = await Promise.all(
     seeds.map(async (seed) => {
       try {
-        const { tracks } = await yt("radio", seed.videoId);
+        const tracks = await cachedRadio(seed.videoId);
         const items = shuffled(tracks.filter((t) => t.videoId !== seed.videoId && !t.unavailable));
         return items.length >= 4 ? { seed, tracks: items } : null;
       } catch (_) {
@@ -134,7 +151,7 @@ async function mixShelf() {
     const lists = await Promise.all(
       shuffled(pool)
         .slice(0, count)
-        .map((seed) => yt("radio", seed.videoId).then((data) => data.tracks).catch(() => [])),
+        .map((seed) => cachedRadio(seed.videoId).catch(() => [])),
     );
     return withoutRecent(lists.flat());
   };
@@ -159,6 +176,12 @@ async function mixShelf() {
   if (seeds.forgotten.length >= 5) {
     mixes.push({ title: t("Давно не слухав"), sub: t("Колись крутив часто, а тепер забув"), covers: seeds.forgotten.slice(0, 4), build: async () => shuffled(seeds.forgotten) });
   }
+  // Збираємо мікси у фоні одразу після рендеру головної – клік по картці стає миттєвим (радіо-кеш не дублює двигун).
+  setTimeout(() => {
+    for (const mix of mixes) {
+      if (!mix.pending) mix.pending = mix.build().catch(() => []);
+    }
+  }, 0);
   return section(t("Твої мікси"), h("div", { class: "shelf" }, mixes.map(mixCard)));
 }
 function mixCard(mix) {
@@ -168,7 +191,8 @@ function mixCard(mix) {
     busy = true;
     toast(t("Збираю «{title}»…", { title: mix.title }));
     try {
-      const tracks = await mix.build();
+      const tracks = await (mix.pending || mix.build());
+      mix.pending = null;
       if (tracks.length) playTracks(tracks, 0);
       else toast(t("Поки нічого не знайшлося – послухай ще трохи"));
     } finally {
