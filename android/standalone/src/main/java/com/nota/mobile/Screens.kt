@@ -875,6 +875,7 @@ fun SettingsView(
                 }
             }
         }
+        if (!ctx.remoteMode) item { SyncSetting() }
         item {
             val context = androidx.compose.ui.platform.LocalContext.current
             var on by remember { mutableStateOf(LyricNotification.enabled(context)) }
@@ -966,6 +967,64 @@ fun SettingsView(
                 )
                 Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                     PillButton(if (UiState.loggedIn) tr("Увійти знову") else tr("Увійти"), onLoginHere, height = 48.dp)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun SyncSetting() {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val clipboard = androidx.compose.ui.platform.LocalClipboardManager.current
+    var key by remember { mutableStateOf(Sync.key()) }
+    var entering by remember { mutableStateOf(false) }
+    var draft by remember { mutableStateOf("") }
+    Box(Modifier.padding(top = 12.dp)) {
+        SettingGroup {
+            Column(Modifier.fillMaxWidth().background(tone.surfaceLow).padding(20.dp)) {
+                Text(tr("Синхронізація між пристроями"), style = type(15f, 600), color = tone.onSurface)
+                Text(
+                    tr("Nota на іншому пристрої продовжить з того ж треку й місця. Один ключ на всіх пристроях."),
+                    style = type(13f, lineHeight = 1.4f), color = tone.onSurfaceVariant,
+                    modifier = Modifier.padding(top = 2.dp, bottom = 12.dp),
+                )
+                if (key.isNotEmpty() && !entering) {
+                    Text(
+                        key,
+                        style = type(13f, 600).copy(fontFamily = androidx.compose.ui.text.font.FontFamily.Monospace),
+                        color = tone.onSurface,
+                        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).background(tone.surface)
+                            .clickable {
+                                clipboard.setText(androidx.compose.ui.text.AnnotatedString(key))
+                                android.widget.Toast.makeText(context, tr("Ключ скопійовано"), android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                            .padding(12.dp),
+                    )
+                }
+                if (entering) {
+                    androidx.compose.material3.OutlinedTextField(
+                        value = draft, onValueChange = { draft = it }, singleLine = true,
+                        placeholder = { Text(tr("Встав ключ з іншого пристрою")) },
+                        modifier = Modifier.fillMaxWidth().padding(top = 4.dp),
+                    )
+                }
+                Row(Modifier.padding(top = 12.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    if (entering) {
+                        PillButton(tr("Застосувати"), {
+                            val k = draft.trim()
+                            if (k.isEmpty() || Sync.valid(k)) {
+                                Sync.setKey(k); key = Sync.key(); entering = false; draft = ""
+                            } else {
+                                android.widget.Toast.makeText(context, tr("Невірний ключ синхронізації"), android.widget.Toast.LENGTH_SHORT).show()
+                            }
+                        }, height = 40.dp)
+                        PillButton(tr("Скасувати"), { entering = false; draft = "" }, primary = false, height = 40.dp)
+                    } else {
+                        PillButton(if (key.isEmpty()) tr("Створити ключ") else tr("Створити новий"), { key = Sync.generate() }, primary = key.isEmpty(), height = 40.dp)
+                        if (key.isEmpty()) PillButton(tr("Ввести ключ"), { entering = true; draft = "" }, primary = false, height = 40.dp)
+                        else PillButton(tr("Вимкнути"), { Sync.setKey(""); key = "" }, primary = false, height = 40.dp)
+                    }
                 }
             }
         }

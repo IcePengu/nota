@@ -88,6 +88,8 @@ pub struct Config {
     pub listen_name: String,
     /// Самому відкривати кімнату «Слухати разом», щойно грає музика (і закривати після 10 хв тиші). Увімкнено за замовчуванням: кнопка «Listen along» у Discord є завжди, коли щось грає.
     pub listen_auto_host: bool,
+    /// Спільний ключ синхронізації «де зупинився» між пристроями (той самий relay). Порожній → вимкнено.
+    pub sync_key: String,
 }
 
 impl Default for Config {
@@ -124,6 +126,7 @@ impl Default for Config {
             listen_relay: String::new(),
             listen_name: String::new(),
             listen_auto_host: true,
+            sync_key: String::new(),
         }
     }
 }

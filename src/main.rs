@@ -16,6 +16,7 @@ mod player;
 mod remote;
 mod session;
 mod stats;
+mod sync;
 mod update;
 mod windows;
 #[cfg(windows)]
@@ -292,7 +293,10 @@ fn main() {
             listen::listen_join,
             listen::listen_auto_get,
             listen::listen_auto_set,
-            listen::listen_auto_resume
+            listen::listen_auto_resume,
+            sync::sync_get,
+            sync::sync_set,
+            sync::sync_generate
         ])
         .setup(|app| {
             let handle = app.handle().clone();
@@ -312,6 +316,7 @@ fn main() {
             };
 
             app.manage(listen::Listen::default());
+            app.manage(sync::Sync::default());
             app.manage(Shared {
                 engine: Mutex::new(EngineState::default()),
                 engine_seen: Mutex::new(None),
@@ -349,6 +354,8 @@ fn main() {
             register_hotkeys(&handle, &cfg.hotkeys);
             remote::start(&handle, cfg.remote_port);
             update::start(&handle, cfg.check_updates);
+            sync::start(&handle);
+            sync::pull(&handle);
             watch_engine(&handle);
             retry_scrobbles(&handle);
             open_listen_links(&handle);

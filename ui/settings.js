@@ -129,6 +129,67 @@ async function pickLanguage(lang) {
     toast(String(error));
   }
 }
+function renderSync(info) {
+  const key = info && info.key ? info.key : "";
+  const on = !!key;
+  $("sync-qr").hidden = !(on && info.qr);
+  if (on && info.qr) $("sync-qr").src = `data:image/svg+xml;charset=utf-8,${encodeURIComponent(info.qr)}`;
+  $("sync-key").hidden = !on;
+  $("sync-key").textContent = key;
+  $("sync-input").hidden = true;
+  $("sync-input").value = "";
+  $("sync-apply").hidden = true;
+  $("sync-off").hidden = !on;
+  $("sync-paste").hidden = false;
+  $("sync-generate").textContent = on ? t("Створити новий") : t("Створити ключ");
+}
+async function loadSync() {
+  try {
+    renderSync(await invoke("sync_get"));
+  } catch (_) {
+    document.querySelector(".sync-setting")?.setAttribute("hidden", "");
+  }
+}
+$("sync-generate").addEventListener("click", async () => {
+  try {
+    await invoke("sync_generate");
+    await loadSync();
+  } catch (error) {
+    toast(String(error));
+  }
+});
+$("sync-paste").addEventListener("click", () => {
+  $("sync-input").hidden = false;
+  $("sync-apply").hidden = false;
+  $("sync-input").focus();
+});
+$("sync-apply").addEventListener("click", async () => {
+  try {
+    await invoke("sync_set", { key: $("sync-input").value.trim() });
+    await loadSync();
+    toast(t("Синхронізацію ввімкнено"));
+  } catch (error) {
+    toast(String(error));
+  }
+});
+$("sync-input").addEventListener("keydown", (event) => {
+  if (event.key === "Enter") $("sync-apply").click();
+});
+$("sync-off").addEventListener("click", async () => {
+  try {
+    await invoke("sync_set", { key: "" });
+    await loadSync();
+    toast(t("Синхронізацію вимкнено"));
+  } catch (error) {
+    toast(String(error));
+  }
+});
+$("sync-key").addEventListener("click", async () => {
+  try {
+    await navigator.clipboard.writeText($("sync-key").textContent);
+    toast(t("Ключ скопійовано"));
+  } catch (_) {}
+});
 function openSettings() {
   showAnimated($("settings-dialog"));
   loadSettings();
@@ -160,6 +221,7 @@ async function loadSettings() {
   try {
     renderResume(await invoke("resume_get"));
   } catch (_) {}
+  await loadSync();
   try {
     renderMonitors(await invoke("monitors_get"));
   } catch (_) {

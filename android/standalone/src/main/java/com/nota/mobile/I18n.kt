@@ -63,6 +63,21 @@ private val P: Map<String, Array<List<String>>> = mapOf(
 
 private val T: Map<String, Array<String>> = mapOf(
     e("Системна", "System default", "Системный"),
+    e("Синхронізація між пристроями", "Sync across devices", "Синхронизация между устройствами"),
+    e(
+        "Nota на іншому пристрої продовжить з того ж треку й місця. Один ключ на всіх пристроях.",
+        "Nota on another device picks up the same track and spot. One key on every device.",
+        "Nota на другом устройстве продолжит с того же трека и места. Один ключ на всех устройствах.",
+    ),
+    e("Створити ключ", "Create key", "Создать ключ"),
+    e("Створити новий", "Create new", "Создать новый"),
+    e("Ввести ключ", "Enter key", "Ввести ключ"),
+    e("Застосувати", "Apply", "Применить"),
+    e("Скасувати", "Cancel", "Отмена"),
+    e("Вимкнути", "Turn off", "Выключить"),
+    e("Встав ключ з іншого пристрою", "Paste the key from another device", "Вставь ключ с другого устройства"),
+    e("Ключ скопійовано", "Key copied", "Ключ скопирован"),
+    e("Невірний ключ синхронізації", "Invalid sync key", "Неверный ключ синхронизации"),
     e("Мова", "Language", "Язык"),
     e("Телефон не спарений з ПК", "The phone isn't paired with a PC", "Телефон не сопряжён с ПК"),
     e("Не вдалося підключитись", "Couldn't connect", "Не удалось подключиться"),

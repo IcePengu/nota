@@ -62,6 +62,7 @@ pub fn trf(text: &'static str, args: &[(&str, &dyn std::fmt::Display)]) -> Strin
 
 const DICT: &[(&str, [&str; 2])] = &[
     ("Показати Nota", ["Show Nota", "Показать Nota"]),
+    ("Невірний ключ синхронізації", ["Invalid sync key", "Неверный ключ синхронизации"]),
     ("Міні-плеєр", ["Mini player", "Мини-плеер"]),
     ("Пауза / відтворення", ["Play / pause", "Пауза / воспроизведение"]),
     ("Наступний трек", ["Next track", "Следующий трек"]),

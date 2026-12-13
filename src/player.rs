@@ -99,6 +99,7 @@ pub(crate) fn emit_player(app: &AppHandle) {
     taskbar::update(app, np.track.is_some(), np.paused, &np.status, np.position, np.duration);
     let _ = app.emit("player-state", &np);
     listen::on_player(app, &np);
+    sync::on_player(app, &np);
 }
 
 /// Повна черга йде в інтерфейс лише тоді, коли змінився її склад. Зміну поточного треку
@@ -559,6 +560,7 @@ pub(crate) fn quit_app(app: &AppHandle) {
     write_session(app, true, true);
     save_playback_prefs(app);
     save_window(app);
+    sync::push_final(app);
     app.exit(0);
 }
 

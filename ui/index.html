@@ -270,6 +270,20 @@
           <span><span data-i18n>Продовжувати з того ж місця</span><small data-i18n>Черга, трек і позиція після запуску Nota</small></span>
           <div id="resume-mode"></div>
         </div>
+        <div class="setting-choice sync-setting">
+          <span><span data-i18n>Синхронізація між пристроями</span><small data-i18n>Nota на іншому пристрої продовжить з того ж треку й місця. Той самий ключ на всіх пристроях – створи тут, а на решті скануй QR або встав ключ</small></span>
+          <div class="sync-box">
+            <img id="sync-qr" class="qr sync-qr" alt="QR ключа синхронізації" data-i18n-alt hidden />
+            <button id="sync-key" class="sync-key" type="button" title="Скопіювати ключ" data-i18n-title hidden></button>
+            <input id="sync-input" class="sync-input" type="text" placeholder="Встав ключ з іншого пристрою" data-i18n-placeholder spellcheck="false" autocomplete="off" hidden />
+            <div class="sync-actions">
+              <button id="sync-generate" class="secondary" type="button" data-i18n>Створити ключ</button>
+              <button id="sync-paste" class="text-btn" type="button" data-i18n>Ввести ключ</button>
+              <button id="sync-apply" class="secondary" type="button" data-i18n hidden>Застосувати</button>
+              <button id="sync-off" class="text-btn" type="button" data-i18n hidden>Вимкнути</button>
+            </div>
+          </div>
+        </div>
         <div class="setting-choice monitor-setting" hidden>
           <span><span data-i18n>Відкривати на моніторі</span><small data-i18n>«Де закрив» – там само, де Nota була востаннє; якщо монітора нема – на основному</small></span>
           <div id="monitor-choice"></div>

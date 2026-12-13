@@ -168,6 +168,7 @@ class LocalBackend(private val context: Context) : Backend {
         Stats.init(context)
         Player.listeners.add(listener)
         push()
+        Sync.start()
         ticker = object : Runnable {
             override fun run() {
                 if (UiState.playing) UiState.tick = System.currentTimeMillis()
@@ -179,6 +180,8 @@ class LocalBackend(private val context: Context) : Backend {
     override fun stop() {
         Player.listeners.remove(listener)
         ticker?.let { main.removeCallbacks(it) }
+        Sync.pushFinal()
+        Sync.stop()
         Engine.cmd("pause")
         PlayerService.stop(context)
     }
@@ -193,6 +196,7 @@ class LocalBackend(private val context: Context) : Backend {
         }
         UiState.applyPlayerState(Player.playerState())
         UiState.applyQueue(Player.queueView())
+        Sync.onPlayer()
         val track = Player.current
         val id = track?.let { Player.id(it) }.orEmpty()
         if (id != lyricsFor) {

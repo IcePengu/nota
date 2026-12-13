@@ -20,6 +20,16 @@ Relay → guests: `welcome {name, state, host, now}` (last state immediately), `
 
 Limits: 50 guests per room, 4 KB per message (larger closes the socket with 1009), 10 messages burst then 2/s per socket (`rate limit` error, 20 violations close with 1008), room deleted 10 minutes after the host disconnects (or if the host never connects).
 
+## Resume across devices (`/sync`)
+
+A second Durable Object (`Sync`) keeps one playback state per account so Nota on another device can pick up the same track and spot. Access is the knowledge of a shared key (base64url, 22–64 chars), exactly like a room code: the object name is `SHA-256("sync:" + key)`, so without the key it can't be found.
+
+- `PUT /sync` with `Authorization: Bearer <key>`, body `{videoId, title, artist, cover, positionMs, durationMs, paused, device}` → `{"ok":true}`. `cover` must be `https://…` (else dropped); `device` is a short label (≤32 chars) used to tell your own echo from another device. Bad body → `400`, body over 1 KB → `413`.
+- `GET /sync` with the same key → the stored state plus `updatedAt` (server ms), or `204` if there is none.
+- No key or a malformed one → `401`. Only the last state is kept, for 30 days.
+
+Clients: `src/sync.rs` on the PC (publishes on track/pause change, every 15 s and on exit; pulls on start) and `Sync.kt` in the Android app.
+
 ## Develop and deploy
 
 ```
