@@ -39,6 +39,7 @@ fn main() {
             "wrapped",
             "sound_get",
             "eq_set",
+            "eq_bands_set",
             "privacy_get",
             "privacy_set",
             "party_start",

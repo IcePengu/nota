@@ -231,6 +231,12 @@ fn start_track(app: &AppHandle, mut from: Option<(f64, bool)>, song: Option<Trac
     } else {
         engine_cmd(app, "volume", &Value::from(volume));
         engine_cmd(app, "compressor", &Value::from(shared.config.locked().compressor));
+        {
+            let cfg = shared.config.locked();
+            if cfg.eq == "custom" {
+                engine_cmd(app, "eq_custom", &serde_json::json!(cfg.eq_bands));
+            }
+        }
         engine_cmd(app, "eq", &Value::from(shared.config.locked().eq.clone()));
         engine_cmd(app, "crossfade", &Value::from(shared.config.locked().crossfade));
         engine_cmd(app, "lang", &Value::from(i18n::current()));

@@ -75,6 +75,8 @@ pub struct Config {
     pub window_monitor: String,
     pub compressor: bool,
     pub eq: String,
+    /// Підсилення 4 смуг кастомного еквалайзера в дБ (low/low-mid/high-mid/high), діє коли `eq == "custom"`.
+    pub eq_bands: Vec<f32>,
     pub crossfade: u32,
     pub language: String,
     pub check_updates: bool,
@@ -112,6 +114,7 @@ impl Default for Config {
             window_monitor: String::new(),
             compressor: false,
             eq: "off".into(),
+            eq_bands: vec![0.0; 4],
             crossfade: 3,
             language: String::new(),
             check_updates: true,
@@ -141,8 +144,12 @@ pub fn load(app: &AppHandle) -> Config {
         },
         Err(_) => Config::default(),
     };
-    if !matches!(cfg.eq.as_str(), "off" | "bass" | "vocal") {
+    if !matches!(cfg.eq.as_str(), "off" | "bass" | "vocal" | "custom") {
         cfg.eq = "off".into();
+    }
+    cfg.eq_bands.resize(4, 0.0);
+    for g in &mut cfg.eq_bands {
+        *g = g.clamp(-12.0, 12.0);
     }
     if !crate::i18n::valid(&cfg.language) {
         cfg.language.clear();

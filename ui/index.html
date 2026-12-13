@@ -252,6 +252,12 @@
           <span><span data-i18n>Еквалайзер</span><small data-i18n>Пресет звуку – діє одразу</small></span>
           <div id="eq-choice"></div>
         </div>
+        <div id="eq-bands" class="eq-bands" hidden>
+          <label class="eq-band"><span data-i18n>Бас</span><input type="range" min="-12" max="12" step="1" value="0" data-band="0" aria-label="Бас" data-i18n-aria-label /><span class="eq-val" aria-hidden="true">0</span></label>
+          <label class="eq-band"><span data-i18n>Низька середина</span><input type="range" min="-12" max="12" step="1" value="0" data-band="1" aria-label="Низька середина" data-i18n-aria-label /><span class="eq-val" aria-hidden="true">0</span></label>
+          <label class="eq-band"><span data-i18n>Висока середина</span><input type="range" min="-12" max="12" step="1" value="0" data-band="2" aria-label="Висока середина" data-i18n-aria-label /><span class="eq-val" aria-hidden="true">0</span></label>
+          <label class="eq-band"><span data-i18n>Верхи</span><input type="range" min="-12" max="12" step="1" value="0" data-band="3" aria-label="Верхи" data-i18n-aria-label /><span class="eq-val" aria-hidden="true">0</span></label>
+        </div>
         <div class="setting-choice">
           <span><span data-i18n>Плавний перехід між треками</span><small data-i18n>Кінець треку стихає, наступний наростає – без різких стиків</small></span>
           <div id="crossfade-choice"></div>
@@ -280,6 +286,13 @@
       </div>
     </div>
 
+    <div id="palette" class="scrim palette-scrim" hidden>
+      <div class="palette" role="dialog" aria-modal="true" aria-label="Командна палітра" data-i18n-aria-label>
+        <input id="palette-input" class="palette-input" type="text" placeholder="Команда або пошук треку…" aria-label="Команда або пошук треку" data-i18n-placeholder data-i18n-aria-label spellcheck="false" autocomplete="off" />
+        <div id="palette-list" class="palette-list" role="listbox"></div>
+      </div>
+    </div>
+
     <div id="toast" class="toast" hidden></div>
     <script src="theme.js"></script>
     <script src="i18n.js"></script>
@@ -290,6 +303,7 @@
     <script src="now.js"></script>
     <script src="controls.js"></script>
     <script src="settings.js"></script>
+    <script src="palette.js"></script>
     <script src="listen.js"></script>
     <script src="app.js"></script>
   </body>

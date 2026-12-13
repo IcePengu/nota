@@ -380,11 +380,13 @@
     else p.loadVideoById(id, start);
   };
 
-  const audio = { ctx: null, source: null, comp: null, makeup: null, video: null, compressor: false, eq: "off", bands: null, pre: null };
+  const audio = { ctx: null, source: null, comp: null, makeup: null, video: null, compressor: false, eq: "off", bands: null, pre: null, custom: [0, 0, 0, 0] };
   const EQ = {
     bass: [6, 0, 0, 0],
     vocal: [-2, 2, 4, 1],
   };
+  // Підсилення активних смуг: пресет або кастомні значення.
+  const eqGains = () => (audio.eq === "custom" ? audio.custom : EQ[audio.eq]);
   const context = () => {
     audio.ctx = audio.ctx || new AudioContext();
     if (audio.ctx.state === "suspended") audio.ctx.resume().catch(() => {});
@@ -394,7 +396,7 @@
     if (!audio.source) return;
     for (const node of [audio.source, audio.pre, ...audio.bands, audio.comp, audio.makeup]) node.disconnect();
     let tail = audio.source;
-    const preset = EQ[audio.eq];
+    const preset = eqGains();
     if (preset) {
       audio.bands.forEach((band, i) => (band.gain.value = preset[i]));
       tail.connect(audio.pre);
@@ -451,8 +453,13 @@
     route();
   };
   const setAudio = (key, value) => {
-    audio[key] = key === "eq" ? (EQ[value] ? value : "off") : Boolean(value);
-    if (audio.compressor || EQ[audio.eq] || audio.source) soundGraph();
+    audio[key] = key === "eq" ? (value === "custom" || EQ[value] ? value : "off") : Boolean(value);
+    if (audio.compressor || eqGains() || audio.source) soundGraph();
+  };
+  const setCustomEq = (value) => {
+    const gains = Array.isArray(value) ? value : [];
+    audio.custom = [0, 1, 2, 3].map((i) => Math.max(-12, Math.min(12, Number(gains[i]) || 0)));
+    if (audio.eq === "custom" && audio.source) route();
   };
 
   const cmd = (action, value) => {
@@ -516,6 +523,9 @@
         case "compressor":
         case "eq":
           setAudio(action, value);
+          break;
+        case "eq_custom":
+          setCustomEq(value);
           break;
       }
     } catch (_) {}

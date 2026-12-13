@@ -77,7 +77,7 @@ pub(crate) fn privacy_set(app: AppHandle, shared: State<'_, Shared>, key: String
 #[tauri::command]
 pub(crate) fn sound_get(shared: State<'_, Shared>) -> Value {
     let cfg = shared.config.locked();
-    serde_json::json!({ "compressor": cfg.compressor, "eq": cfg.eq, "crossfade": cfg.crossfade })
+    serde_json::json!({ "compressor": cfg.compressor, "eq": cfg.eq, "eqBands": cfg.eq_bands, "crossfade": cfg.crossfade })
 }
 
 #[tauri::command]
@@ -106,15 +106,38 @@ pub(crate) fn compressor_set(app: AppHandle, shared: State<'_, Shared>, on: bool
 
 #[tauri::command]
 pub(crate) fn eq_set(app: AppHandle, shared: State<'_, Shared>, preset: String) -> Result<(), String> {
-    if !matches!(preset.as_str(), "off" | "bass" | "vocal") {
+    if !matches!(preset.as_str(), "off" | "bass" | "vocal" | "custom") {
         return Err(tr("невідомий пресет").into());
     }
-    {
+    let bands = {
         let mut cfg = shared.config.locked();
         cfg.eq = preset.clone();
         config::save(&app, &cfg);
+        cfg.eq_bands.clone()
+    };
+    // Смуги мають дійти до двигуна раніше за перемикання на «custom».
+    if preset == "custom" {
+        engine_cmd(&app, "eq_custom", &serde_json::json!(bands));
     }
     engine_cmd(&app, "eq", &Value::from(preset));
+    Ok(())
+}
+
+#[tauri::command]
+pub(crate) fn eq_bands_set(app: AppHandle, shared: State<'_, Shared>, bands: Vec<f32>) -> Result<(), String> {
+    if bands.len() != 4 || bands.iter().any(|g| !g.is_finite() || g.abs() > 12.0) {
+        return Err(tr("погані смуги еквалайзера").into());
+    }
+    let active = {
+        let mut cfg = shared.config.locked();
+        cfg.eq_bands = bands.clone();
+        config::save(&app, &cfg);
+        cfg.eq == "custom"
+    };
+    engine_cmd(&app, "eq_custom", &serde_json::json!(bands));
+    if active {
+        engine_cmd(&app, "eq", &Value::from("custom"));
+    }
     Ok(())
 }
 
@@ -459,6 +482,7 @@ pub(crate) async fn remote_invoke(app: &AppHandle, command: &str, args: Value) -
             Ok(Value::Null)
         }
         "eq_set" => eq_set(app.clone(), app.state(), arg(&args, "preset")?).map(|_| Value::Null),
+        "eq_bands_set" => eq_bands_set(app.clone(), app.state(), arg(&args, "bands")?).map(|_| Value::Null),
         "rate" => {
             rate(app.clone(), arg(&args, "videoId")?, arg(&args, "status")?).await?;
             Ok(Value::Null)
