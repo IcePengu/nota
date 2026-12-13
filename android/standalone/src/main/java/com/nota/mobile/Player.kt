@@ -45,31 +45,31 @@ object Player {
         return out
     }
 
-    fun play(tracks: List<JSONObject>, start: Int, at: Double = 0.0) {
+    fun play(tracks: List<JSONObject>, start: Int, at: Double = 0.0, paused: Boolean = false) {
         if (tracks.isEmpty()) return
         queue = if (shuffle) shuffledFrom(tracks, start) else tracks
         val i = if (shuffle) 0 else start.coerceIn(0, tracks.size - 1)
-        jump(i, at)
+        jump(i, at, paused)
     }
 
-    fun jump(i: Int, at: Double = 0.0) {
+    fun jump(i: Int, at: Double = 0.0, paused: Boolean = false) {
         val track = queue.getOrNull(i) ?: return
         index = i
         lastEnded = ""
         val gen = ++generation
         val vid = id(track)
-        if (audio.containsKey(vid)) { start(i, at, audio[vid]); return }
+        if (audio.containsKey(vid)) { start(i, at, audio[vid], paused); return }
         changed()
         var settled = false
         val finish = { song: JSONObject? ->
-            if (!settled && gen == generation && current?.let { id(it) } == vid) start(i, at, song)
+            if (!settled && gen == generation && current?.let { id(it) } == vid) start(i, at, song, paused)
             settled = true
         }
         main.postDelayed({ finish(null) }, 8_000)
         audioVersion(vid) { finish(it) }
     }
 
-    private fun start(i: Int, at: Double, song: JSONObject?) {
+    private fun start(i: Int, at: Double, song: JSONObject?, paused: Boolean = false) {
         var from = at
         if (song != null && id(song) != id(queue[i])) {
             queue = queue.toMutableList().also { it[i] = song }
@@ -80,6 +80,7 @@ object Player {
         Engine.cmd("volume", volume)
         val load = JSONObject().put("id", id(track)).put("title", track.optString("title")).put("duration", duration(track))
         if (from > 0) load.put("start", from)
+        if (paused) load.put("paused", true)
         Engine.cmd("load", load)
         Sound.apply()
         remember(track)

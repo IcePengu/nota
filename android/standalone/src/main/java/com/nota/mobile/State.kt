@@ -190,7 +190,7 @@ class LocalBackend(private val context: Context) : Backend {
         val handoff = Handoff.pending
         if (handoff != null && Engine.state.optBoolean("ready")) {
             Handoff.pending = null
-            Player.play(handoff.tracks, handoff.index, handoff.position)
+            Player.play(handoff.tracks, handoff.index, handoff.position, handoff.paused)
             PlayerService.start(context)
             return
         }

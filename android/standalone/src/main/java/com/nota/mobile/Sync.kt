@@ -150,7 +150,7 @@ object Sync {
             val at = remote.optDouble("positionMs", 0.0) / 1000.0
             main.post {
                 if (Player.current == null && Handoff.pending == null) {
-                    Handoff.pending = Handoff.Queue(listOf(track), 0, at)
+                    Handoff.pending = Handoff.Queue(listOf(track), 0, at, paused = true)
                 }
             }
         }

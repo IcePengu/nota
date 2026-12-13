@@ -190,7 +190,7 @@ object Discovery {
 }
 
 object Handoff {
-    data class Queue(val tracks: List<JSONObject>, val index: Int, val position: Double)
+    data class Queue(val tracks: List<JSONObject>, val index: Int, val position: Double, val paused: Boolean = false)
 
     @Volatile var pending: Queue? = null
 
