@@ -324,6 +324,10 @@ Release files are signed with Ed25519 (`<file>.sig`, raw 64-byte signature made 
 
 ### Changelog
 
+**v0.5.6**
+
+- Resume where you left off on another device: with one sync key on every device, Nota picks up the same track and position. The PC publishes on track/pause change, every 15 seconds and on exit, and resumes paused on start; the Android app mirrors it. It reuses the listen-along relay (a `/sync` endpoint keyed by the shared key) – turn it on in Settings → "Sync across devices".
+
 **v0.5.5**
 
 - Listen along: share a link and friends with Nota play the same track in sync; the host controls play, pause and seek. `nota://listen/…` deep links, a "Listen along" button in the Discord status and a small relay (Cloudflare Worker) with a landing page.
