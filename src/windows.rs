@@ -299,6 +299,7 @@ pub(crate) fn build_main_window(app: &AppHandle) -> tauri::Result<()> {
         .min_inner_size(MAIN_SIZE.min.0, MAIN_SIZE.min.1)
         .center()
         .visible(false)
+        .decorations(false)
         .theme(Some(tauri::Theme::Dark))
         .additional_browser_args(BROWSER_ARGS)
         .build()?;

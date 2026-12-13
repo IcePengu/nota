@@ -297,3 +297,37 @@ for (const box of document.querySelectorAll(".pb-left [data-rate], .now-rate")) 
     rateTrack(player.track.videoId, player.rating, button.dataset.rateValue);
   });
 }
+
+// Власний титлбар: вікно головного застосунку без системної рамки.
+// На пульті (remote.js) модуля window немає – тоді кнопки сховані через CSS .remote.
+if (window.__TAURI__.window) {
+  const appWindow = window.__TAURI__.window.getCurrentWindow();
+  const maxBtn = $("win-max");
+  const icMax = maxBtn.querySelector(".ic-max");
+  const icRestore = maxBtn.querySelector(".ic-restore");
+  const syncMax = async () => {
+    let maxed = false;
+    try {
+      maxed = await appWindow.isMaximized();
+    } catch (_) {}
+    icMax.hidden = maxed;
+    icRestore.hidden = !maxed;
+    const label = maxed ? t("Відновити") : t("Розгорнути");
+    maxBtn.title = label;
+    maxBtn.setAttribute("aria-label", label);
+  };
+  $("win-min").addEventListener("click", () => appWindow.minimize().catch(() => {}));
+  $("win-close").addEventListener("click", () => appWindow.close().catch(() => {}));
+  maxBtn.addEventListener("click", async () => {
+    await appWindow.toggleMaximize().catch(() => {});
+    syncMax();
+  });
+  appWindow.onResized(() => syncMax()).catch(() => {});
+  window.addEventListener("language", syncMax);
+  syncMax();
+  for (const handle of document.querySelectorAll(".win-resize .rz")) {
+    handle.addEventListener("mousedown", (event) => {
+      if (event.button === 0) appWindow.startResizeDragging(handle.dataset.resize).catch(() => {});
+    });
+  }
+}

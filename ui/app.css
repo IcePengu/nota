@@ -8,6 +8,7 @@ html {
   --nav-h: 0px;
   --bar-h: 104px;
   --gap: 12px;
+  --title-h: 32px;
 }
 
 * {
@@ -110,8 +111,93 @@ svg.solid {
   position: relative;
   display: flex;
   gap: var(--gap);
-  height: calc(100dvh - var(--bar-h) - var(--nav-h));
+  height: calc(100dvh - var(--bar-h) - var(--nav-h) - var(--title-h));
+  margin-top: var(--title-h);
   padding: var(--gap) var(--gap) 0 0;
+}
+
+.titlebar {
+  position: fixed;
+  inset: 0 0 auto 0;
+  height: var(--title-h);
+  z-index: 60;
+  display: flex;
+  align-items: stretch;
+  justify-content: flex-end;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.window-controls {
+  display: flex;
+  align-items: stretch;
+  gap: 2px;
+  padding: 3px 6px 0 0;
+}
+.win-btn {
+  width: 40px;
+  height: calc(var(--title-h) - 3px);
+  display: grid;
+  place-items: center;
+  color: var(--on-surface-variant);
+  border-radius: var(--r-sm);
+  transition: background-color var(--t-effects) var(--effects), color var(--t-effects) var(--effects);
+}
+.win-btn svg {
+  width: 18px;
+  height: 18px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.win-btn:hover {
+  background: var(--hover);
+  color: var(--on-surface);
+}
+.win-btn:active {
+  background: var(--press);
+}
+.win-close:hover {
+  background: #c42b1c;
+  color: #fff;
+}
+.win-close:active {
+  background: #a82217;
+  color: #fff;
+}
+
+.win-resize {
+  position: fixed;
+  inset: 0;
+  z-index: 65;
+  pointer-events: none;
+}
+.win-resize .rz {
+  position: absolute;
+  pointer-events: auto;
+}
+.rz-n, .rz-s { left: 8px; right: 8px; height: 5px; }
+.rz-e, .rz-w { top: 8px; bottom: 8px; width: 5px; }
+.rz-n { top: 0; cursor: ns-resize; }
+.rz-s { bottom: 0; cursor: ns-resize; }
+.rz-e { right: 0; cursor: ew-resize; }
+.rz-w { left: 0; cursor: ew-resize; }
+.rz-ne, .rz-nw, .rz-se, .rz-sw { width: 10px; height: 10px; }
+.rz-nw { top: 0; left: 0; cursor: nwse-resize; }
+.rz-ne { top: 0; right: 0; cursor: nesw-resize; }
+.rz-sw { bottom: 0; left: 0; cursor: nesw-resize; }
+.rz-se { bottom: 0; right: 0; cursor: nwse-resize; }
+
+html.remote .titlebar,
+html.remote .win-resize,
+body:has(#now:not([hidden])) .titlebar,
+body:has(#now:not([hidden])) .win-resize {
+  display: none;
+}
+html.remote .shell {
+  margin-top: 0;
+  height: calc(100dvh - var(--bar-h) - var(--nav-h));
 }
 
 .sidebar {
