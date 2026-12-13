@@ -145,6 +145,7 @@ async function loadSettings() {
   try {
     const sound = await invoke("sound_get");
     $("compressor").checked = sound.compressor;
+    $("normalize").checked = sound.normalize;
     renderEqBands(sound.eqBands || [0, 0, 0, 0]);
     renderEq(sound.eq);
     renderCrossfade(sound.crossfade ?? 0);
@@ -235,4 +236,8 @@ $("lastfm-button").addEventListener("click", async (event) => {
 $("compressor").addEventListener("change", (event) => {
   invoke("compressor_set", { on: event.target.checked }).catch(() => {});
   toast(event.target.checked ? t("Гучність вирівнюється") : t("Вирівнювання гучності вимкнено"));
+});
+$("normalize").addEventListener("change", (event) => {
+  invoke("normalize_set", { on: event.target.checked }).catch(() => {});
+  toast(event.target.checked ? t("Гучність треків нормалізується") : t("Нормалізацію гучності вимкнено"));
 });

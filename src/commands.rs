@@ -77,7 +77,7 @@ pub(crate) fn privacy_set(app: AppHandle, shared: State<'_, Shared>, key: String
 #[tauri::command]
 pub(crate) fn sound_get(shared: State<'_, Shared>) -> Value {
     let cfg = shared.config.locked();
-    serde_json::json!({ "compressor": cfg.compressor, "eq": cfg.eq, "eqBands": cfg.eq_bands, "crossfade": cfg.crossfade })
+    serde_json::json!({ "compressor": cfg.compressor, "normalize": cfg.normalize, "eq": cfg.eq, "eqBands": cfg.eq_bands, "crossfade": cfg.crossfade })
 }
 
 #[tauri::command]
@@ -102,6 +102,16 @@ pub(crate) fn compressor_set(app: AppHandle, shared: State<'_, Shared>, on: bool
         config::save(&app, &cfg);
     }
     engine_cmd(&app, "compressor", &Value::from(on));
+}
+
+#[tauri::command]
+pub(crate) fn normalize_set(app: AppHandle, shared: State<'_, Shared>, on: bool) {
+    {
+        let mut cfg = shared.config.locked();
+        cfg.normalize = on;
+        config::save(&app, &cfg);
+    }
+    engine_cmd(&app, "normalize", &Value::from(on));
 }
 
 #[tauri::command]
@@ -483,6 +493,10 @@ pub(crate) async fn remote_invoke(app: &AppHandle, command: &str, args: Value) -
         }
         "eq_set" => eq_set(app.clone(), app.state(), arg(&args, "preset")?).map(|_| Value::Null),
         "eq_bands_set" => eq_bands_set(app.clone(), app.state(), arg(&args, "bands")?).map(|_| Value::Null),
+        "normalize_set" => {
+            normalize_set(app.clone(), app.state(), arg(&args, "on")?);
+            Ok(Value::Null)
+        }
         "rate" => {
             rate(app.clone(), arg(&args, "videoId")?, arg(&args, "status")?).await?;
             Ok(Value::Null)

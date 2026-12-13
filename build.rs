@@ -40,6 +40,7 @@ fn main() {
             "sound_get",
             "eq_set",
             "eq_bands_set",
+            "normalize_set",
             "privacy_get",
             "privacy_set",
             "party_start",

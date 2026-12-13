@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-normalize-set"
+description = "Enables the normalize_set command without any pre-configured scope."
+commands.allow = ["normalize_set"]
+
+[[permission]]
+identifier = "deny-normalize-set"
+description = "Denies the normalize_set command without any pre-configured scope."
+commands.deny = ["normalize_set"]

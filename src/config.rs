@@ -74,6 +74,8 @@ pub struct Config {
     pub resume: String,
     pub window_monitor: String,
     pub compressor: bool,
+    /// Нормалізація гучності між треками за `loudnessDb` з player-відповіді YouTube.
+    pub normalize: bool,
     pub eq: String,
     /// Підсилення 4 смуг кастомного еквалайзера в дБ (low/low-mid/high-mid/high), діє коли `eq == "custom"`.
     pub eq_bands: Vec<f32>,
@@ -113,6 +115,7 @@ impl Default for Config {
             resume: "paused".into(),
             window_monitor: String::new(),
             compressor: false,
+            normalize: false,
             eq: "off".into(),
             eq_bands: vec![0.0; 4],
             crossfade: 3,

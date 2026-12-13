@@ -231,6 +231,7 @@ fn start_track(app: &AppHandle, mut from: Option<(f64, bool)>, song: Option<Trac
     } else {
         engine_cmd(app, "volume", &Value::from(volume));
         engine_cmd(app, "compressor", &Value::from(shared.config.locked().compressor));
+        engine_cmd(app, "normalize", &Value::from(shared.config.locked().normalize));
         {
             let cfg = shared.config.locked();
             if cfg.eq == "custom" {

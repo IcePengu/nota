@@ -224,6 +224,10 @@
     "У браузері відкрилась сторінка Last.fm – натисни «Allow access»…": ["The Last.fm page opened in your browser – click “Allow access”…", "В браузере открылась страница Last.fm – нажми «Allow access»…"],
     "Last.fm підключено": ["Last.fm connected", "Last.fm подключён"],
     "Гучність вирівнюється": ["Volume normalization on", "Выравнивание громкости включено"],
+    "Гучність треків нормалізується": ["Track loudness normalization on", "Нормализация громкости треков включена"],
+    "Нормалізацію гучності вимкнено": ["Track loudness normalization off", "Нормализация громкости треков выключена"],
+    "Однакова гучність треків": ["Consistent track loudness", "Одинаковая громкость треков"],
+    "Різні треки грають на однаковому рівні за даними YouTube": ["Different tracks play at the same level using YouTube data", "Разные треки играют на одном уровне по данным YouTube"],
     "Вирівнювання гучності вимкнено": ["Volume normalization off", "Выравнивание громкости выключено"],
 
     "На головну": ["Go home", "На главную"],

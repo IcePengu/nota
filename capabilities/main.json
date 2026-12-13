@@ -45,6 +45,7 @@
     "allow-sound-get",
     "allow-eq-set",
     "allow-eq-bands-set",
+    "allow-normalize-set",
     "allow-privacy-get",
     "allow-privacy-set",
     "allow-party-start",

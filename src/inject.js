@@ -380,13 +380,23 @@
     else p.loadVideoById(id, start);
   };
 
-  const audio = { ctx: null, source: null, comp: null, makeup: null, video: null, compressor: false, eq: "off", bands: null, pre: null, custom: [0, 0, 0, 0] };
+  const audio = { ctx: null, source: null, comp: null, makeup: null, video: null, compressor: false, eq: "off", bands: null, pre: null, custom: [0, 0, 0, 0], normalize: false, norm: null };
   const EQ = {
     bass: [6, 0, 0, 0],
     vocal: [-2, 2, 4, 1],
   };
   // Підсилення активних смуг: пресет або кастомні значення.
   const eqGains = () => (audio.eq === "custom" ? audio.custom : EQ[audio.eq]);
+  // Нормалізація: YouTube дає гучність треку в `loudnessDb` – компенсуємо, щоб усі треки звучали на одному рівні.
+  const updateNorm = () => {
+    if (!audio.norm) return;
+    let db = 0;
+    try {
+      const cfg = player().getPlayerResponse().playerConfig.audioConfig;
+      db = Number(cfg.loudnessDb != null ? cfg.loudnessDb : cfg.perceptualLoudnessDb) || 0;
+    } catch (_) {}
+    audio.norm.gain.value = audio.normalize ? Math.max(0.2, Math.min(2, Math.pow(10, -db / 20))) : 1;
+  };
   const context = () => {
     audio.ctx = audio.ctx || new AudioContext();
     if (audio.ctx.state === "suspended") audio.ctx.resume().catch(() => {});
@@ -394,8 +404,13 @@
   };
   const route = () => {
     if (!audio.source) return;
-    for (const node of [audio.source, audio.pre, ...audio.bands, audio.comp, audio.makeup]) node.disconnect();
+    for (const node of [audio.source, audio.norm, audio.pre, ...audio.bands, audio.comp, audio.makeup]) if (node) node.disconnect();
     let tail = audio.source;
+    if (audio.norm) {
+      tail.connect(audio.norm);
+      tail = audio.norm;
+      updateNorm();
+    }
     const preset = eqGains();
     if (preset) {
       audio.bands.forEach((band, i) => (band.gain.value = preset[i]));
@@ -432,6 +447,8 @@
           audio.makeup.gain.value = 1.5;
           audio.pre = ctx.createGain();
           audio.pre.gain.value = 0.7;
+          audio.norm = ctx.createGain();
+          audio.norm.gain.value = 1;
           audio.bands = [
             ["lowshelf", 110],
             ["peaking", 1000],
@@ -446,6 +463,7 @@
           });
         }
         for (const name of ["seeking", "waiting", "play"]) video.addEventListener(name, () => audio.ctx && audio.ctx.state !== "running" && audio.ctx.resume().catch(() => {}));
+        for (const name of ["loadeddata", "playing"]) video.addEventListener(name, updateNorm);
       } catch (_) {
         return;
       }
@@ -454,7 +472,8 @@
   };
   const setAudio = (key, value) => {
     audio[key] = key === "eq" ? (value === "custom" || EQ[value] ? value : "off") : Boolean(value);
-    if (audio.compressor || eqGains() || audio.source) soundGraph();
+    if (audio.compressor || eqGains() || audio.normalize || audio.source) soundGraph();
+    if (key === "normalize") updateNorm();
   };
   const setCustomEq = (value) => {
     const gains = Array.isArray(value) ? value : [];
@@ -522,6 +541,7 @@
           break;
         case "compressor":
         case "eq":
+        case "normalize":
           setAudio(action, value);
           break;
         case "eq_custom":
