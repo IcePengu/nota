@@ -307,6 +307,34 @@ async function saveToPlaylist(track, playlistId, title) {
   }
 }
 
+// seed_save: будуємо радіо від треку й зберігаємо до 40 треків у новий приватний плейлист YouTube Music.
+async function saveRadioPlaylist(track) {
+  const list = $("playlist-list");
+  if (list.classList.contains("busy")) return;
+  list.classList.add("busy");
+  toast(t("Збираю радіо…"));
+  try {
+    const { tracks } = await yt("radio", track.videoId);
+    const seen = new Set();
+    const ids = [track.videoId, ...tracks.map((x) => x.videoId)].filter(
+      (id) => id && !seen.has(id) && seen.add(id),
+    );
+    const unavailable = new Set(tracks.filter((x) => x.unavailable).map((x) => x.videoId));
+    const ordered = ids.filter((id) => !unavailable.has(id)).slice(0, 40);
+    if (ordered.length < 2) {
+      toast(t("Поки нічого не знайшлося – послухай ще трохи"));
+      return;
+    }
+    const result = await yt("playlistCreate", t("Радіо: {title}", { title: track.title }), ordered);
+    toast(t("Збережено плейлист «{title}» ({count})", { title: result.title, count: `${result.count} ${plural(result.count, "трек", "треки", "треків")}` }));
+    closePlaylists();
+  } catch (error) {
+    toast(String((error && error.message) || error));
+  } finally {
+    list.classList.remove("busy");
+  }
+}
+
 function newPlaylistForm(track, row) {
   const input = h("input", { class: "pl-input", type: "text", maxlength: "150", placeholder: t("Назва плейлиста"), "aria-label": t("Назва нового плейлиста") });
   const form = h(
@@ -340,6 +368,7 @@ async function openPlaylists(track) {
     if (token !== playlistToken) return;
     list.replaceChildren(
       playlistOption({ iconName: "plus", title: t("Новий плейлист"), sub: t("Приватний, з цим треком"), onclick: (event) => newPlaylistForm(track, event.currentTarget) }),
+      playlistOption({ iconName: "radio", title: t("Радіо як плейлист"), sub: t("40 схожих треків у новий приватний плейлист"), onclick: () => saveRadioPlaylist(track) }),
       ...items.map((p) =>
         playlistOption({ cover: p.cover, title: p.title, sub: p.contains ? t("Уже є тут") : p.subtitle, done: p.contains, onclick: () => saveToPlaylist(track, p.playlistId, p.title) }),
       ),
